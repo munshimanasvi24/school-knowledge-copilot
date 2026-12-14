@@ -1,0 +1,32 @@
+# Science Laboratory Assignment: Plant Cells
+
+Document ID: SCI-LAB-05  
+Department: Science  
+Academic Year: 2026
+
+## Objective
+To observe plant cells under a microscope and identify their major structures.
+
+## Materials Required
+- Prepared onion peel
+- Microscope
+- Glass slide and coverslip
+- Dropper
+- Iodine solution
+
+## Procedure
+1. Take a thin onion peel using forceps.
+2. Place it carefully on a clean glass slide.
+3. Add one drop of iodine solution.
+4. Place a coverslip over the specimen.
+5. Observe the slide under the microscope.
+6. Identify the cell wall, cytoplasm and nucleus.
+
+## Observation
+Onion cells generally appear rectangular and arranged in rows. The cell wall provides structural support.
+
+## Conclusion
+Plant cells contain specialised structures that support their growth and functions.
+
+## Safety
+Handle glass slides carefully and clean the microscope after use.

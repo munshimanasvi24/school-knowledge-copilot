@@ -1,0 +1,40 @@
+# Mathematics Assignment: Linear Equations
+
+Document ID: MTH-ASSIGN-2026  
+Department: Maths  
+Academic Year: 2026
+
+## Objective
+Practise solving linear equations in one variable.
+
+## Concept
+A linear equation is an equation in which the highest power of the variable is one.
+
+## Worked Examples
+
+Example 1:
+2x + 4 = 12
+
+Subtract 4 from both sides:
+2x = 8
+
+Divide by 2:
+x = 4
+
+Example 2:
+3x - 5 = 10
+
+Add 5 to both sides:
+3x = 15
+
+Divide by 3:
+x = 5
+
+## Practice Questions
+1. Solve 4x + 3 = 19.
+2. Solve 5x - 7 = 18.
+3. Solve 2x + 10 = 24.
+4. Solve 7x - 4 = 31.
+
+## Submission
+Show all calculation steps and verify each answer by substituting the value into the original equation.

@@ -1,0 +1,22 @@
+# Mathematics Syllabus 2026
+
+Document ID: MTH-SYLLABUS-2026
+Department: Maths
+Academic Year: 2026
+
+## Units
+
+1. Algebra: Linear equations and quadratic equations.
+2. Geometry: Lines, angles, triangles and circles.
+3. Coordinate Geometry: Cartesian coordinates and graphs.
+4. Statistics: Mean, median, mode and data interpretation.
+
+## Learning Outcomes
+- Solve linear and quadratic equations.
+- Apply mathematical concepts to real-world problems.
+- Interpret graphs and statistical data.
+
+## Assessment
+- Written examination: 60%
+- Assignments: 20%
+- Class tests: 20%

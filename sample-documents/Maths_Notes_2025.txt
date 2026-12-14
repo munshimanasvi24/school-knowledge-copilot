@@ -1,0 +1,10 @@
+Maths Study Notes - 2025 Edition
+
+Topic: Quadratic Equations
+
+A quadratic equation is an equation of the form ax^2 + bx + c = 0, where a is not equal to zero.
+
+The quadratic formula is:
+x = (-b ± √(b² - 4ac)) / 2a
+
+This is the 2025 edition of the Maths study notes.

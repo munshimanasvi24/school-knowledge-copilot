@@ -1,0 +1,20 @@
+Mathematics Practice Questions 2026
+
+Document ID: MTH-PRACTICE-2026
+Department: Maths
+Academic Year: 2026
+Uploaded by: Student 2
+
+Topic: Quadratic Equations
+
+Practice Questions:
+1. Identify the values of a, b, and c in 2x² + 5x + 3 = 0.
+2. Solve x² - 5x + 6 = 0.
+3. Calculate the discriminant of 3x² + 4x + 1 = 0.
+4. Explain the relationship between the discriminant and the nature of roots.
+
+Learning Objective:
+Practise identifying coefficients, applying the quadratic formula, and understanding discriminants.
+
+Submission Requirements:
+Show all calculation steps and submit your answers for teacher review.

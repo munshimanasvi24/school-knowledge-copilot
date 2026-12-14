@@ -1,0 +1,21 @@
+# Science Syllabus 2026
+
+Document ID: SCI-SYLLABUS-2026
+Department: Science
+Academic Year: 2026
+
+## Units
+
+1. Biology: Cell structure, photosynthesis, human body systems.
+2. Chemistry: Atoms, elements, compounds and chemical reactions.
+3. Physics: Motion, force, energy and electricity.
+
+## Learning Outcomes
+- Explain fundamental scientific concepts.
+- Perform basic laboratory experiments.
+- Interpret observations and experimental results.
+
+## Assessment
+- Theory examination: 60%
+- Practical examination: 25%
+- Assignments: 15%
