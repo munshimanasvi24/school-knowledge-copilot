@@ -1,192 +1,337 @@
-School Knowledge Copilot
-Role-Aware School Knowledge Copilot --- Secure Multi-User RAG
-A school-focused AI knowledge assistant that helps Principals, Teachers,
-and Students find and understand information from a shared collection of
-school documents. The application uses role- and department-aware
-retrieval so users receive answers only from documents they are
-permitted to access.
-Live demo: Add your Vercel production URL here
-Repository:
-https://github.com/munshimanasvi24/school-knowledge-copilot
+# School Knowledge Copilot
+### Role-Aware School Knowledge Copilot – Secure Multi-User RAG
 
-What it does
-- Provides a simple profile switcher for seven seeded demo users: one
-  Principal, three Teachers, and three Students.
-- Accepts PDF, TXT, and Markdown document uploads.
-- Extracts document text, splits it into overlapping chunks, generates
-  embeddings, and stores the chunks in Supabase with pgvector.
-- Uses Gemini to classify query scope, retrieve relevant permitted
-  content, and generate grounded answers.
-- Applies server-side role and department filtering before retrieval.
-- Displays source documents and a retrieval audit trace.
-- Includes an evaluation dashboard with 12 automated role-isolation,
-  retrieval, and scope tests.
-Demo profiles and access rules
-  Profile     Department   Retrieval access
-  Principal   ALL          All departments and access levels
-Teacher 1   Science      Teacher- and student-visible Science documents
-Teacher 2   Maths        Teacher- and student-visible Maths documents
-Teacher 3   English      Teacher- and student-visible English documents
-Student 1   Science      Student-visible Science documents
-Student 2   Maths        Student-visible Maths documents
-Student 3   English      Student-visible English documents
+A school-focused AI knowledge assistant that enables Principals, Teachers, and Students to access and understand school information through a shared knowledge base, while enforcing role-based and department-level document permissions.
 
-The active profile is resolved on the server using a signed session and
-an active-user lookup in the database. The browser's selected profile is
-not treated as an authority for role or department permissions.
-Technology
-- Frontend and application: Next.js App Router, React, TypeScript,
-  Tailwind CSS
-- Database: Supabase / PostgreSQL
-- Vector search: pgvector with cosine similarity and metadata
-  filtering
-- AI models: Google Gemini for query-scope classification, answer
-  generation, and embeddings
-- Deployment: Vercel
-- Source control: GitHub
-High-level architecture
-1. A user selects one of the seeded demo profiles.
-2. The application creates a signed, HTTP-only session. Server-side
-   code validates the session and retrieves the active user's role and
-   department from the users table.
-3. On upload, the server validates the session, file type and size,
-   derives permitted metadata from the database user, extracts text,
-   chunks it, generates embeddings, and stores document/chunk records.
-4. On a question, the server classifies whether it is within the school
-   knowledge domain. Out-of-scope questions are short-circuited without
-   vector retrieval.
-5. For in-scope questions, the server creates a query embedding and
-   calls the database retrieval function. Role and department filters
-   are applied in the database query before matching results are
-   returned.
-6. Gemini generates an answer using the retrieved context. Retrieved
-   document text is treated as untrusted input, and the response is
-   instructed to cite source titles.
-7. The UI displays the answer, sources, and audit details.
-Data model
-The application uses shared tables rather than separate indexes for each
-role or department:
-- users --- seeded demo users, roles, departments, and active
-  status.
-- documents --- document-level metadata and status.
-- document_chunks --- chunk text, embeddings, and metadata used for
-  retrieval.
-The document_chunks table stores a 1536-dimensional embedding. The
-database includes a vector index and metadata index. The retrieval
-function prioritises active documents over outdated versions while
-retaining outdated documents in results when relevant, so version
-context can be surfaced.
-Security and guardrails
-- Server-side session validation and active-user lookup.
-- Role and department permissions derived from the database, not
-  trusted from client-submitted metadata.
-- Database-side metadata filtering before vector similarity results
-  are returned.
-- Service-role database access is kept on the server; it must never be
-  exposed in browser code.
-- Upload validation for supported file types and file size.
-- A guardrail blocks detected confidential answer-key/grade content
-  from being uploaded with student visibility.
-- Retrieved document content is explicitly treated as untrusted
-  context to reduce prompt-injection risk.
-- Out-of-scope questions are classified before retrieval.
-- Answers are instructed to stay grounded in retrieved content and
-  cite source titles.
-Demo limitation: The profile switcher is a demonstration mechanism,
-not a production identity provider. A real school deployment should
-integrate institutional SSO, enforce tenant/school isolation, strengthen
-document classification and approval workflows, and undergo an
-independent security review before handling real student or staff data.
-Evaluation
-The evaluation dashboard runs 12 automated checks covering:
-- Student and teacher department isolation.
-- Teacher-versus-student access-level restrictions.
-- Principal cross-department access.
+**Live Demo:** [Add your Vercel URL here]  
+**GitHub Repository:** https://github.com/munshimanasvi24/school-knowledge-copilot
+
+---
+
+## 1. Project Overview
+
+School Knowledge Copilot is an AI-powered knowledge assistant designed for a multi-user school environment.
+
+It allows users to upload school documents and ask natural-language questions. The system retrieves relevant information using Retrieval-Augmented Generation (RAG) and generates contextual answers using Google Gemini.
+
+The application enforces access permissions based on the active user's role and department. A Principal can access information across all departments, while Teachers and Students are restricted to their respective departments and permitted document visibility levels.
+
+## 2. Key Features
+
+- **Multi-user access:** Seven seeded demo profiles covering one Principal, three Teachers, and three Students.
+- **Role-based access control:** Server-side permissions based on the active user's database record.
+- **Department-level isolation:** Science, Maths, and English users can only retrieve documents permitted for their department.
+- **Document ingestion:** Upload PDF, TXT, and Markdown files.
+- **Automatic document processing:** Text extraction, chunking, and embedding generation.
+- **Vector search:** Semantic retrieval using Supabase PostgreSQL and pgvector.
+- **AI-powered answers:** Context-aware responses generated using Google Gemini.
+- **Query scope classification:** Out-of-scope questions are identified before document retrieval.
+- **Document categorisation:** Automatic classification into categories such as Syllabus, Study Notes, Exam/Answer Key, Grading Rubric, Admin Policy/Budget, and Lab/Assignment.
+- **Upload guardrails:** Prevents detected confidential answer keys or grades from being uploaded with student visibility.
+- **Version awareness:** Prioritises active documents while retaining outdated versions for relevant comparisons.
+- **Audit trace:** Displays user role, department, metadata filters, retrieved chunks, and retrieval information.
+- **Evaluation dashboard:** Includes 12 automated tests covering access control, retrieval, and security scenarios.
+
+## 3. User Roles and Permissions
+
+The application includes seven seeded demo users:
+
+| User | Role | Department |
+|---|---|---|
+| Principal | Principal | ALL |
+| Teacher 1 | Teacher | Science |
+| Teacher 2 | Teacher | Maths |
+| Teacher 3 | Teacher | English |
+| Student 1 | Student | Science |
+| Student 2 | Student | Maths |
+| Student 3 | Student | English |
+
+### Access Rules
+
+**Principal**
+- Can access documents across all departments.
+- Can access principal, teacher, and student visibility levels.
+
+**Teacher**
+- Can access teacher-visible and student-visible documents within their own department.
+- Cannot access documents belonging to other departments.
+
+**Student**
+- Can access only student-visible documents within their own department.
+- Cannot access teacher-only or principal-only documents.
+
+Permissions are resolved server-side through the active user record in the database rather than relying on client-submitted role or department information.
+
+## 4. Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Next.js API Routes |
+| Database | Supabase PostgreSQL |
+| Vector Database | pgvector |
+| Embeddings | Google Gemini Embedding |
+| LLM | Google Gemini |
+| Authentication / Sessions | Signed HTTP-only session cookies |
+| Deployment | Vercel |
+| Version Control | Git and GitHub |
+
+## 5. System Architecture
+
+The application follows a Retrieval-Augmented Generation architecture.
+
+### Document Ingestion Workflow
+
+1. A user uploads a PDF, TXT, or Markdown document.
+2. The server validates the user's session and permissions.
+3. Document metadata, including role, department, and visibility, is derived from the authenticated database user.
+4. Text is extracted from the uploaded document.
+5. Extracted text is divided into overlapping chunks.
+6. Gemini generates vector embeddings for the chunks.
+7. Document metadata, chunk text, and embeddings are stored in Supabase PostgreSQL.
+
+### Question Answering Workflow
+
+1. The user submits a natural-language question.
+2. The server validates the signed session and retrieves the active user from the database.
+3. Gemini classifies whether the query belongs to the supported school knowledge domain.
+4. Out-of-scope queries are handled without performing vector retrieval.
+5. For in-scope queries, an embedding is generated.
+6. Supabase performs vector similarity search with role and department metadata filters applied inside the database query.
+7. Retrieved chunks are passed to Gemini as contextual information.
+8. Gemini generates a grounded response with source-document citations.
+9. The application displays the answer, retrieved sources, and audit information.
+
+## 6. Database Design
+
+The application uses a shared database structure rather than maintaining separate document indexes for different roles or departments.
+
+### Main Tables
+
+**users**
+- id
+- name
+- role
+- department
+- is_active
+
+**documents**
+- id
+- title
+- uploaded_by
+- access_level
+- department
+- category
+- doc_status
+- created_at
+
+**document_chunks**
+- id
+- doc_id
+- title
+- chunk_text
+- embedding
+- uploaded_by
+- uploader_role
+- access_level
+- department
+- category
+- doc_status
+- created_at
+
+The document chunks use 1536-dimensional vector embeddings and pgvector similarity search.
+
+Metadata filtering is applied before similarity results are returned, ensuring that users cannot retrieve documents outside their permitted access scope.
+
+## 7. Security and Guardrails
+
+Security is a core part of the application.
+
+Implemented safeguards include:
+
+- Server-side session verification.
+- Active-user validation against the database.
+- Role and department resolution from trusted database records.
+- Database-level metadata filtering before vector retrieval.
+- Server-only use of the Supabase secret key.
+- File type and file size validation.
+- Upload restrictions for detected confidential answer keys and grades.
+- Prompt-injection resistance instructions for retrieved document content.
+- Out-of-scope query classification before retrieval.
+- Grounded answer generation with source citations.
+- Audit information for retrieval and access decisions.
+
+**Important limitation:** The profile switcher is intended for demonstration purposes, not as a production identity provider. A production deployment would require institutional authentication, stronger tenant isolation, comprehensive security testing, and additional operational controls.
+
+## 8. Evaluation and Testing
+
+The application includes an evaluation dashboard with 12 automated test cases.
+
+The tests cover:
+
+- Student department isolation.
+- Teacher department isolation.
+- Teacher versus student visibility restrictions.
+- Principal access across departments.
 - Exact document identifier retrieval.
-- Active-versus-outdated document handling.
-- Prompt-injection resistance in retrieved content.
+- Active and outdated document handling.
+- Prompt-injection resistance.
+- Restricted document access.
 - Out-of-scope query handling.
-The current demo evaluation run was observed passing 12/12 tests.
-This is a project test result, not a formal security certification or
-proof that all possible leakage scenarios are eliminated.
-Sample documents
-The sample-documents/ directory contains synthetic demonstration
-material across Science, Maths, and English, plus examples for version
-handling, prompt-injection testing, and school administration. These
-files are included to make the demo easier to understand and reproduce.
-Do not add real student records, grades, credentials, or confidential
-school documents to this public repository.
-Run locally
-Prerequisites
-- Node.js and npm
-- A Supabase project with the required tables, indexes, vector
-  extension, and retrieval function configured
-- A Google Gemini API key
-1. Clone and install
+
+**Latest observed evaluation result: 12/12 tests passed.**
+
+These results represent the current demonstration test suite and are not a formal security certification.
+
+## 9. Sample Documents
+
+The `sample-documents/` directory contains synthetic school documents covering:
+
+- Science study notes, syllabus, and assignments.
+- Maths notes, syllabus, exams, and assignments.
+- English notes, literature, syllabus, and writing assignments.
+- Outdated document versions.
+- Prompt-injection test content.
+- School administration and budget policy examples.
+
+These documents demonstrate document ingestion, categorisation, retrieval, version handling, and role-based access restrictions.
+
+## 10. Running the Project Locally
+
+### Prerequisites
+
+- Node.js
+- npm
+- Supabase project
+- Google Gemini API key
+
+### Step 1: Clone the Repository
+
+```bash
 git clone https://github.com/munshimanasvi24/school-knowledge-copilot.git
+
 cd school-knowledge-copilot
+```
+
+### Step 2: Install Dependencies
+
+```bash
 npm install
-2. Configure environment variables
-Create a .env.local file in the project root:
+```
+
+### Step 3: Configure Environment Variables
+
+Create a `.env.local` file in the project root.
+
+Add the following variables:
+
+```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_publishable_key
 SUPABASE_SECRET_KEY=your_supabase_secret_key
 SESSION_SECRET=your_long_random_session_secret
 GEMINI_API_KEY=your_google_gemini_api_key
-Keep .env.local private. Never commit API keys, database secrets, or
-session secrets. The secret key and session secret must only be used by
-server-side code.
-3. Configure the database
-Set up the schema and SQL retrieval function in your Supabase project,
-enable the vector extension, and seed the seven demo users. The
-application expects the users, documents, and document_chunks
-tables and the search_document_chunks database function described
-above.
-4. Start the development server
-npm run dev
-Open http://localhost:3000.
-5. Run the production build
-npm run build
-Project structure
-app/
-  api/
-    chat/
-    documents/upload/
-    eval/
-    search/
-    session/
-    users/
-  eval/
-lib/
-  auth.ts
-  documentProcessing.ts
-  embeddings.ts
-  queryScope.ts
-  supabase.ts
-  supabaseAdmin.ts
-sample-documents/
-DESIGN.md
-Design note
-See [DESIGN.md](./DESIGN.md) for the design note covering ingestion
-and chunking, vector retrieval, access control, auditability,
-evaluation, scaling considerations for 500 schools, and production
-metrics.
-Future improvements
-- Replace demo profile switching with institutional SSO and stronger
-  identity lifecycle management.
-- Add explicit school/tenant identifiers to every relevant record and
-  enforce tenant isolation in the database.
-- Improve document classification with human review and configurable
-  approval workflows.
-- Add robust document version management, deletion and re-indexing
-  workflows.
-- Add rate limits, observability, structured security logs,
-  backup/restore procedures, and load testing.
-- Expand evaluation with adversarial tests and automated checks for
-  non-disclosure of restricted-document existence.
-Author
-Manasvi Munshi
+```
 
-Built as a take-home project demonstrating role-aware
-retrieval-augmented generation, secure metadata filtering, document
-ingestion, and evaluation for a multi-user school know
+Never commit `.env.local` or expose secret keys in client-side code.
+
+### Step 4: Configure Supabase
+
+Set up the required database tables, pgvector extension, indexes, retrieval function, and seven seeded demo users.
+
+### Step 5: Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open:
+
+http://localhost:3000
+
+### Step 6: Create a Production Build
+
+```bash
+npm run build
+```
+
+## 11. Project Structure
+
+```text
+school-knowledge-copilot/
+│
+├── app/
+│   ├── api/
+│   │   ├── chat/
+│   │   ├── documents/
+│   │   │   └── upload/
+│   │   ├── eval/
+│   │   ├── search/
+│   │   ├── session/
+│   │   └── users/
+│   │
+│   ├── eval/
+│   └── page.tsx
+│
+├── lib/
+│   ├── auth.ts
+│   ├── documentProcessing.ts
+│   ├── embeddings.ts
+│   ├── queryScope.ts
+│   ├── supabase.ts
+│   └── supabaseAdmin.ts
+│
+├── sample-documents/
+│
+├── DESIGN.md
+├── package.json
+└── README.md
+```
+
+## 12. Scalability Considerations
+
+The architecture uses a shared PostgreSQL database with vector indexing and metadata filtering.
+
+For scaling to 500 schools, the system can be extended through:
+
+- School-level tenant identifiers across users, documents, and chunks.
+- Strict tenant isolation enforced at the database level.
+- Institutional SSO and centralised identity management.
+- Optimised vector indexes and metadata indexes.
+- Asynchronous document processing and embedding generation.
+- Caching for frequently requested information.
+- Monitoring retrieval latency, answer quality, and model usage.
+- Automated evaluation and security testing.
+- Database backups, recovery procedures, and audit-log retention.
+
+## 13. Future Improvements
+
+- Institutional SSO integration.
+- Stronger multi-school tenant isolation.
+- Improved document classification and approval workflows.
+- Advanced document version management.
+- Asynchronous ingestion for large documents.
+- Rate limiting and enhanced monitoring.
+- Expanded adversarial evaluation and security testing.
+
+## 14. Design Documentation
+
+Refer to [`DESIGN.md`](./DESIGN.md) for additional details on:
+
+- System architecture.
+- Document chunking and ingestion.
+- Vector search and retrieval.
+- Role-based access control.
+- Security considerations.
+- Evaluation strategy.
+- Scaling to 500 schools.
+- Production monitoring metrics.
+
+---
+
+## Author
+
+**Manasvi Munshi**
+
+Built as a take-home project demonstrating secure, role-aware Retrieval-Augmented Generation for a multi-user school knowledge environment.
