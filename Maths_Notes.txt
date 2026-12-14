@@ -1,0 +1,12 @@
+MATHEMATICS STUDY NOTES
+
+Topic: Algebra and Quadratic Equations
+
+Algebra uses variables such as x and y to represent unknown values.
+
+A quadratic equation is an equation of the form ax² + bx + c = 0, where a is not equal to zero.
+
+The quadratic formula is:
+x = (-b ± √(b² - 4ac)) / 2a
+
+The discriminant determines the nature of the roots.
