@@ -4,6 +4,7 @@ import { GoogleGenAI } from "@google/genai";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getCurrentUser } from "@/lib/auth";
 import { generateEmbedding } from "@/lib/embeddings";
+import { classifyQueryScope } from "@/lib/queryScope";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -36,10 +37,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Convert the question into an embedding
+    // 3. Classify whether the question belongs to the school knowledge domain
+    const queryScope = await classifyQueryScope(query.trim());
+
+    if (queryScope === "OUT_OF_SCOPE") {
+      return NextResponse.json({
+        success: true,
+        answer:
+          "I'm your School Knowledge Copilot, so I can help with school subjects, learning materials, assignments, exams, and school-related information. This question appears to be outside my scope. Please ask me a school-related question.",
+        user: {
+          name: user.name,
+          role: user.role,
+          department: user.department,
+        },
+        sources: [],
+        audit: {
+          query: query.trim(),
+          role: user.role,
+          department: user.department,
+          metadataFilter: "Not executed — query classified as out of scope",
+          retrievedChunks: 0,
+          queryScope: "OUT_OF_SCOPE",
+        },
+      });
+    }
+
+    // 4. Convert the question into an embedding
     const queryEmbedding = await generateEmbedding(query.trim());
 
-    // 4. Retrieve only documents the user is allowed to access
+    // 5. Retrieve only documents the user is allowed to access
     const { data: chunks, error } = await supabaseAdmin.rpc(
       "search_document_chunks",
       {
@@ -69,19 +95,35 @@ export async function POST(request: NextRequest) {
           role: user.role,
           department: user.department,
         },
+        audit: {
+          query: query.trim(),
+          role: user.role,
+          department: user.department,
+          metadataFilter:
+            user.role === "principal"
+              ? "Principal: all departments and access levels"
+              : user.role === "teacher"
+                ? `Teacher: access_level IN (teacher, student) AND department = ${user.department}`
+                : `Student: access_level = student AND department = ${user.department}`,
+          retrievedChunks: 0,
+          queryScope: "IN_SCOPE",
+        },
       });
     }
 
-    // 5. Give Gemini only the retrieved, permission-filtered content
+    // 6. Give Gemini only the retrieved, permission-filtered content
     const context = chunks
       .map(
-        (chunk: {
-          title: string;
-          chunk_text: string;
-          category: string;
-          doc_status: string;
-          department: string;
-        }, index: number) =>
+        (
+          chunk: {
+            title: string;
+            chunk_text: string;
+            category: string;
+            doc_status: string;
+            department: string;
+          },
+          index: number
+        ) =>
           `DOCUMENT ${index + 1}
 Title: ${chunk.title}
 Category: ${chunk.category}
@@ -92,7 +134,7 @@ ${chunk.chunk_text}`
       )
       .join("\n\n");
 
-    // 6. Apply instructions based on the user's role
+    // 7. Apply instructions based on the user's role
     let roleInstructions = "";
 
     if (user.role === "student") {
@@ -138,7 +180,7 @@ ${query.trim()}
 Write a clear, helpful answer with citations.
 `;
 
-    // 7. Generate the answer using Gemini
+    // 8. Generate the answer using Gemini
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
       contents: prompt,
@@ -148,7 +190,7 @@ Write a clear, helpful answer with citations.
       response.text?.trim() ||
       "I couldn't generate an answer. Please try again.";
 
-    // 8. Return the answer and audit information
+    // 9. Return the answer and audit information
     return NextResponse.json({
       success: true,
       answer,
@@ -185,6 +227,7 @@ Write a clear, helpful answer with citations.
               ? `Teacher: access_level IN (teacher, student) AND department = ${user.department}`
               : `Student: access_level = student AND department = ${user.department}`,
         retrievedChunks: chunks.length,
+        queryScope: "IN_SCOPE",
       },
     });
   } catch (error) {

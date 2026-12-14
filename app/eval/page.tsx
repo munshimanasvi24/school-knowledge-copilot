@@ -88,7 +88,7 @@ export default function EvaluationPage() {
             Evaluation Suite
           </h2>
           <p className="text-slate-400 text-sm mb-5">
-            Run eight automated tests against the shared school knowledge base.
+           Run twelve automated tests against the shared school knowledge base.
             Principal access is required.
           </p>
 
